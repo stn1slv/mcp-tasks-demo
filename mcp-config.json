@@ -1,0 +1,25 @@
+{
+  "mcpServers": {
+    "mcp-tasks-demo": {
+      "command": "uv",
+      "args": [
+        "--directory",
+        "/Users/Stanislav_Deviatov/src/github/mcp-tasks-demo",
+        "run",
+        "server.py"
+      ],
+      "description": "MCP Tasks Demo Server - Demonstrates background task execution",
+      "capabilities": {
+        "tasks": {
+          "list": {},
+          "cancel": {},
+          "requests": {
+            "tools": {
+              "call": {}
+            }
+          }
+        }
+      }
+    }
+  }
+}
