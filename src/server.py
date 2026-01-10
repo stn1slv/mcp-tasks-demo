@@ -8,6 +8,11 @@ This server demonstrates various task capabilities in FastMCP 2.x including:
 - Progress reporting
 - File processing
 - Required vs optional task support
+
+Task Support Modes:
+- task=True: Optional task support (can run sync or async)
+- task=TaskConfig(mode="required"): Must run as background task
+- task=False: Forbidden (cannot run as task)
 """
 
 import asyncio
@@ -17,12 +22,13 @@ from datetime import datetime
 from typing import Any
 
 from fastmcp import FastMCP
+from fastmcp.server.tasks import TaskConfig
 
 # Create the MCP server with task support
 mcp = FastMCP("tasks-demo")
 
 
-@mcp.tool(task_support="optional")
+@mcp.tool(task=True)
 async def slow_computation(duration: int = 5) -> str:
     """
     Performs a slow computation that can run in the background.
@@ -50,7 +56,7 @@ async def slow_computation(duration: int = 5) -> str:
     return result
 
 
-@mcp.tool(task_support="optional")
+@mcp.tool(task=True)
 async def fibonacci_sequence(n: int = 10, delay: float = 0.5) -> dict[str, Any]:
     """
     Generates Fibonacci sequence with artificial delay.
@@ -87,7 +93,7 @@ async def fibonacci_sequence(n: int = 10, delay: float = 0.5) -> dict[str, Any]:
     }
 
 
-@mcp.tool(task_support="optional")
+@mcp.tool(task=True)
 async def process_text(text: str, operation: str = "hash") -> dict[str, Any]:
     """
     Processes text with various operations that might take time.
@@ -134,7 +140,7 @@ async def process_text(text: str, operation: str = "hash") -> dict[str, Any]:
     return results
 
 
-@mcp.tool(task_support="required")
+@mcp.tool(task=TaskConfig(mode="required"))
 async def batch_process(items: list[str], delay_per_item: float = 1.0) -> dict[str, Any]:
     """
     Process multiple items in batch - REQUIRES task execution.
@@ -176,7 +182,7 @@ async def batch_process(items: list[str], delay_per_item: float = 1.0) -> dict[s
     }
 
 
-@mcp.tool(task_support="optional")
+@mcp.tool(task=True)
 async def cancelable_work(iterations: int = 100, delay: float = 0.1) -> dict[str, Any]:
     """
     Long-running work that can be cancelled.

@@ -65,11 +65,21 @@ This will create a virtual environment and install all dependencies including Fa
 
 ```
 mcp-tasks-demo/
-├── README.md           # This file
-├── LICENSE             # License file
-├── pyproject.toml      # Project configuration and dependencies
-├── server.py           # MCP server with task-enabled tools
-└── client.py           # Demo client showing task usage patterns
+├── src/
+│   ├── __init__.py         # Package marker
+│   ├── server.py           # MCP server with task-enabled tools
+│   └── client.py           # Demo client showing task usage patterns
+├── tests/
+│   ├── __init__.py         # Package marker
+│   ├── test_server.py      # Server tests
+│   └── verify.py           # Setup verification script
+├── README.md               # This file
+├── EXAMPLES.md             # Detailed code examples
+├── PROJECT_SUMMARY.md      # Project overview
+├── LICENSE                 # License file
+├── pyproject.toml          # Project configuration and dependencies
+├── mcp-config.json         # Example MCP client configuration
+└── quickstart.sh           # Quick start script
 ```
 
 ## Usage
@@ -79,7 +89,7 @@ mcp-tasks-demo/
 To run the server in standalone mode:
 
 ```bash
-uv run server.py
+uv run src/server.py
 ```
 
 The server will start and wait for connections via stdio.
@@ -89,7 +99,7 @@ The server will start and wait for connections via stdio.
 The client provides an interactive menu to explore different task features:
 
 ```bash
-uv run client.py
+uv run src/client.py
 ```
 
 You'll see a menu like this:
@@ -182,7 +192,7 @@ Returns server metadata and capabilities.
 ```python
 from fastmcp import Client
 
-async with Client("server.py") as client:
+async with Client("src/server.py") as client:
     # Start a background task
     task = await client.call_tool(
         "slow_computation",
@@ -295,21 +305,35 @@ FastMCP 2.x provides:
 
 ### Configuration
 
-The `task_support` parameter in `@mcp.tool()` decorator controls task behavior:
+The `task` parameter in `@mcp.tool()` decorator controls task behavior:
 
 ```python
-@mcp.tool(task_support="optional")  # Can run as task or normally
+# Optional: Can run as task or normally (boolean shortcut)
+@mcp.tool(task=True)
 async def my_tool():
     pass
 
-@mcp.tool(task_support="required")  # Must run as task
+# Required: Must run as task
+from fastmcp.server.tasks import TaskConfig
+
+@mcp.tool(task=TaskConfig(mode="required"))
 async def batch_tool():
     pass
 
-@mcp.tool()  # Forbidden (default) - cannot run as task
+# Forbidden: Cannot run as task (default, or explicit)
+@mcp.tool(task=False)
 async def sync_tool():
     pass
+
+# Also forbidden (default when no task parameter)
+@mcp.tool()
+async def another_sync_tool():
+    pass
 ```
+
+**Boolean Shortcuts:**
+- `task=True` → `TaskConfig(mode="optional")` - Can run with or without tasks
+- `task=False` → `TaskConfig(mode="forbidden")` - Cannot run as task
 
 ## Development
 
@@ -317,17 +341,20 @@ async def sync_tool():
 
 ```bash
 # Test the server
-uv run server.py
+uv run src/server.py
 
 # In another terminal, test the client
-uv run client.py
+uv run src/client.py
+
+# Run verification tests
+uv run tests/verify.py
 ```
 
 ### Adding New Tools
 
-1. Add a new tool function to `server.py`:
+1. Add a new tool function to `src/server.py`:
 ```python
-@mcp.tool(task_support="optional")
+@mcp.tool(task=True)  # Optional task support
 async def my_new_tool(param: str) -> str:
     # Your implementation
     await asyncio.sleep(1)  # Simulate work
@@ -337,7 +364,7 @@ async def my_new_tool(param: str) -> str:
 2. Add a demo in `client.py`:
 ```python
 async def demo_my_feature():
-    async with Client("server.py") as client:
+    async with Client("src/server.py") as client:
         task = await client.call_tool("my_new_tool", {"param": "test"}, task=True)
         result = await task.result()
         print(result.content[0].text)
@@ -345,13 +372,13 @@ async def demo_my_feature():
 
 ## Architecture
 
-### Server (server.py)
+### Server (src/server.py)
 - Implements MCP server with task capabilities
 - Defines tools with various task support levels
 - Handles task lifecycle and status reporting
 - Supports cancellation and progress updates
 
-### Client (client.py)
+### Client (src/client.py)
 - Demonstrates task consumption patterns
 - Shows different waiting strategies
 - Implements status monitoring

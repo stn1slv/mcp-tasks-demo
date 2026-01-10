@@ -29,4 +29,4 @@ echo ""
 # Run the demo
 echo "🎬 Starting interactive demo..."
 echo ""
-uv run client.py
+uv run src/client.py

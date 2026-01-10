@@ -6,7 +6,7 @@
         "--directory",
         "/Users/Stanislav_Deviatov/src/github/mcp-tasks-demo",
         "run",
-        "server.py"
+        "src/server.py"
       ],
       "description": "MCP Tasks Demo Server - Demonstrates background task execution",
       "capabilities": {

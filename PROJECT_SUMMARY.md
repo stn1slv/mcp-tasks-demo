@@ -6,14 +6,14 @@ This demo application showcases MCP (Model Context Protocol) Tasks using FastMCP
 
 ### What's Included
 
-✅ **Server Implementation** ([server.py](server.py))
+✔️ **Server Implementation** ([src/server.py](src/server.py))
 - 6 different tools demonstrating various task capabilities
 - Optional, required, and forbidden task support levels
 - Progress reporting and status updates
 - Cancellation support
 - Long-running operations simulation
 
-✅ **Client Implementation** ([client.py](client.py))
+✔️ **Client Implementation** ([src/client.py](src/client.py))
 - 8 interactive demos
 - Status monitoring with callbacks
 - Concurrent task execution
@@ -107,12 +107,12 @@ This implementation follows the [MCP Task Protocol Specification](https://modelc
 
 #### Run Server Standalone
 ```bash
-uv run server.py
+uv run src/server.py
 ```
 
 #### Run Interactive Demo
 ```bash
-uv run client.py
+uv run src/client.py
 ```
 
 #### Use in MCP Client
@@ -138,10 +138,16 @@ uv sync
 #### Run Tests
 ```bash
 # Start server in one terminal
-uv run server.py
+uv run src/server.py
 
 # Run client in another terminal
-uv run client.py
+uv run src/client.py
+
+# Run verification
+uv run tests/verify.py
+
+# Test server startup
+uv run tests/test_server.py
 ```
 
 #### Add New Tools

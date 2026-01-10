@@ -37,10 +37,10 @@ def main():
         checks_passed += 1
     
     # Check if key files exist
-    project_root = Path(__file__).parent
+    project_root = Path(__file__).parent.parent
     files_to_check = [
-        "server.py",
-        "client.py",
+        "src/server.py",
+        "src/client.py",
         "pyproject.toml",
         "README.md",
         "EXAMPLES.md",
@@ -91,7 +91,7 @@ def main():
     if checks_passed == total_checks:
         print("✅ All checks passed! You're ready to run the demo.")
         print("\nRun the demo with:")
-        print("  uv run client.py")
+        print("  uv run src/client.py")
         print("\nOr use the quick start script:")
         print("  ./quickstart.sh")
         return 0

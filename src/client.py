@@ -23,7 +23,7 @@ async def demo_basic_task_execution():
     print("DEMO 1: Basic Task Execution")
     print("=" * 60)
     
-    async with Client("server.py") as client:
+    async with Client("src/server.py") as client:
         print("\n📋 Getting server info...")
         info = await client.call_tool("get_server_info", {})
         print(f"Server: {info.content[0].text}")
@@ -54,7 +54,7 @@ async def demo_status_monitoring():
     print("DEMO 2: Status Monitoring with Callbacks")
     print("=" * 60)
     
-    async with Client("server.py") as client:
+    async with Client("src/server.py") as client:
         print("\n🚀 Starting fibonacci sequence generation...")
         
         # Define status callback
@@ -91,7 +91,7 @@ async def demo_concurrent_tasks():
     print("DEMO 3: Concurrent Task Execution")
     print("=" * 60)
     
-    async with Client("server.py") as client:
+    async with Client("src/server.py") as client:
         print("\n🚀 Starting multiple tasks concurrently...")
         
         # Start multiple tasks
@@ -139,7 +139,7 @@ async def demo_task_cancellation():
     print("DEMO 4: Task Cancellation")
     print("=" * 60)
     
-    async with Client("server.py") as client:
+    async with Client("src/server.py") as client:
         print("\n🚀 Starting cancelable work...")
         
         task = await client.call_tool(
@@ -171,7 +171,7 @@ async def demo_required_task():
     print("DEMO 5: Required Task Execution")
     print("=" * 60)
     
-    async with Client("server.py") as client:
+    async with Client("src/server.py") as client:
         print("\n📝 The 'batch_process' tool REQUIRES task execution")
         print("🚀 Starting batch processing (must use task=True)...")
         
@@ -208,7 +208,7 @@ async def demo_wait_with_timeout():
     print("DEMO 6: Task Waiting with Timeout")
     print("=" * 60)
     
-    async with Client("server.py") as client:
+    async with Client("src/server.py") as client:
         print("\n🚀 Starting slow computation...")
         
         task = await client.call_tool(
@@ -238,7 +238,7 @@ async def demo_async_status_callback():
     print("DEMO 7: Async Status Callbacks")
     print("=" * 60)
     
-    async with Client("server.py") as client:
+    async with Client("src/server.py") as client:
         print("\n🚀 Starting fibonacci with async callback...")
         
         # Define async status callback
@@ -269,7 +269,7 @@ async def demo_graceful_degradation():
     print("DEMO 8: Graceful Degradation")
     print("=" * 60)
     
-    async with Client("server.py") as client:
+    async with Client("src/server.py") as client:
         print("\n💡 You can always pass task=True, even if server doesn't support it")
         print("🔄 The server will execute immediately if tasks aren't supported\n")
         

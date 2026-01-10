@@ -13,7 +13,7 @@ import asyncio
 from fastmcp import Client
 
 async def main():
-    async with Client("server.py") as client:
+    async with Client("src/server.py") as client:
         # Start a background task
         task = await client.call_tool(
             "slow_computation",
@@ -55,7 +55,7 @@ def on_status_change(status):
         print(f"  Message: {status.statusMessage}")
 
 async def main():
-    async with Client("server.py") as client:
+    async with Client("src/server.py") as client:
         task = await client.call_tool(
             "fibonacci_sequence",
             {"n": 10, "delay": 0.5},
@@ -85,7 +85,7 @@ import asyncio
 from fastmcp import Client
 
 async def main():
-    async with Client("server.py") as client:
+    async with Client("src/server.py") as client:
         # Start multiple tasks
         task1 = await client.call_tool(
             "slow_computation",
@@ -130,7 +130,7 @@ import asyncio
 from fastmcp import Client
 
 async def main():
-    async with Client("server.py") as client:
+    async with Client("src/server.py") as client:
         # Start a long-running task
         task = await client.call_tool(
             "cancelable_work",
@@ -172,7 +172,7 @@ import asyncio
 from fastmcp import Client
 
 async def main():
-    async with Client("server.py") as client:
+    async with Client("src/server.py") as client:
         # This tool REQUIRES task=True
         items = ["item1", "item2", "item3"]
         
@@ -210,7 +210,7 @@ import asyncio
 from fastmcp import Client
 
 async def main():
-    async with Client("server.py") as client:
+    async with Client("src/server.py") as client:
         task = await client.call_tool(
             "slow_computation",
             {"duration": 10},
@@ -249,7 +249,7 @@ async def on_status_async(status):
     print(f"Async callback: {status.status}")
 
 async def main():
-    async with Client("server.py") as client:
+    async with Client("src/server.py") as client:
         task = await client.call_tool(
             "fibonacci_sequence",
             {"n": 8, "delay": 0.5},
@@ -274,7 +274,7 @@ import asyncio
 from fastmcp import Client
 
 async def main():
-    async with Client("server.py") as client:
+    async with Client("src/server.py") as client:
         try:
             # This will fail due to invalid operation
             task = await client.call_tool(
@@ -330,7 +330,7 @@ async def process_queue(items, client):
     return results
 
 async def main():
-    async with Client("server.py") as client:
+    async with Client("src/server.py") as client:
         items = ["item1", "item2", "item3", "item4"]
         results = await process_queue(items, client)
         
@@ -349,7 +349,7 @@ import asyncio
 from fastmcp import Client
 
 async def main():
-    async with Client("server.py") as client:
+    async with Client("src/server.py") as client:
         task = await client.call_tool(
             "slow_computation",
             {"duration": 10},
@@ -402,7 +402,7 @@ async def call_with_retry(client, tool_name, args, max_retries=3):
                 raise
 
 async def main():
-    async with Client("server.py") as client:
+    async with Client("src/server.py") as client:
         result = await call_with_retry(
             client,
             "slow_computation",
@@ -426,7 +426,7 @@ from fastmcp import Client
 @pytest.mark.asyncio
 async def test_slow_computation():
     """Test slow computation task"""
-    async with Client("server.py") as client:
+    async with Client("src/server.py") as client:
         task = await client.call_tool(
             "slow_computation",
             {"duration": 1},
@@ -441,7 +441,7 @@ async def test_slow_computation():
 @pytest.mark.asyncio
 async def test_task_cancellation():
     """Test task can be cancelled"""
-    async with Client("server.py") as client:
+    async with Client("src/server.py") as client:
         task = await client.call_tool(
             "cancelable_work",
             {"iterations": 100, "delay": 0.5},
@@ -460,7 +460,7 @@ async def test_task_cancellation():
 
 ```python
 async def diagnose_task_support():
-    async with Client("server.py") as client:
+    async with Client("src/server.py") as client:
         # Get server info
         info = await client.call_tool("get_server_info", {})
         print("Server capabilities:", info.content[0].text)
@@ -489,7 +489,7 @@ async def test_callbacks():
         callback_called = True
         print(f"Callback fired: {status.status}")
     
-    async with Client("server.py") as client:
+    async with Client("src/server.py") as client:
         task = await client.call_tool(
             "slow_computation",
             {"duration": 2},
