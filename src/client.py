@@ -8,13 +8,17 @@ Demonstrates all MCP task lifecycle states with a single tool:
 - failed: Task encountered an error
 - cancelled: Task was cancelled
 
-Server: HTTP (http://127.0.0.1:8000)
+Server: Stdio (subprocess)
 """
 
 import asyncio
+import os
 from datetime import datetime
 
 from fastmcp import Client
+
+# Path to the server script
+SERVER_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), "server.py"))
 
 
 async def demo_completed():
@@ -23,7 +27,7 @@ async def demo_completed():
     print("DEMO 1: COMPLETED State")
     print("=" * 60)
     
-    async with Client("http://127.0.0.1:8000/mcp") as client:
+    async with Client(SERVER_PATH) as client:
         print("\n🚀 Starting 5-second background task...")
         task = await client.call_tool(
             "background_work",
@@ -45,7 +49,7 @@ async def demo_failed():
     print("DEMO 2: FAILED State")
     print("=" * 60)
     
-    async with Client("http://127.0.0.1:8000/mcp") as client:
+    async with Client(SERVER_PATH) as client:
         print("\n🚀 Starting task that will fail...")
         task = await client.call_tool(
             "background_work",
@@ -69,7 +73,7 @@ async def demo_cancelled():
     print("DEMO 3: CANCELLED State")
     print("=" * 60)
     
-    async with Client("http://127.0.0.1:8000/mcp") as client:
+    async with Client(SERVER_PATH) as client:
         print("\n🚀 Starting 20-second task...")
         task = await client.call_tool(
             "background_work",
@@ -89,35 +93,86 @@ async def demo_cancelled():
 
 
 async def demo_working():
-    """Demo: Monitor task while in working state"""
+    """Demo: Monitor task status transitions from working to completed"""
     print("\n" + "=" * 60)
     print("DEMO 4: WORKING State (with status monitoring)")
     print("=" * 60)
     
-    async with Client("http://127.0.0.1:8000/mcp") as client:
-        print("\n🚀 Starting 10-second task with progress monitoring...")
+    async with Client(SERVER_PATH) as client:
+        print("\n🚀 Starting 7-second task with progress monitoring...")
         task = await client.call_tool(
             "background_work",
-            {"duration": 10, "should_fail": False},
+            {"duration": 7, "should_fail": False},
             task=True
         )
         
         print(f"✅ Task ID: {task.task_id}")
+        print("\n📊 Monitoring status transitions (polling every 2.5s):")
+        print("-" * 60)
         
-        # Poll for status every 2 seconds
+        check_count = 0
+        # Poll for status every 2.5 seconds to get exactly 3 WORKING checks
         while True:
             status = await task.status()
-            print(f"📊 Status: {status.status}")
+            check_count += 1
+            
+            print(f"  Check #{check_count}: {status.status.upper()}")
             
             if status.status in ["completed", "failed", "cancelled"]:
+                print("-" * 60)
+                print(f"✅ Final state reached after {check_count} status checks")
                 break
                 
-            await asyncio.sleep(2)
+            await asyncio.sleep(2.5)
         
         # Get final result
         if status.status == "completed":
             result = await task.result()
             print(f"\n✅ {result}")
+        elif status.status == "failed":
+            print(f"\n❌ Task failed")
+
+
+async def demo_working_with_failure():
+    """Demo: Monitor task status transitions from working to failed"""
+    print("\n" + "=" * 60)
+    print("DEMO 5: WORKING → FAILED State Transition")
+    print("=" * 60)
+    
+    async with Client(SERVER_PATH) as client:
+        print("\n🚀 Starting 6.5-second task that will fail at 50%...")
+        task = await client.call_tool(
+            "background_work",
+            {"duration": 7, "should_fail": True},
+            task=True
+        )
+        
+        print(f"✅ Task ID: {task.task_id}")
+        print("\n📊 Monitoring status transitions (polling every 1.5s):")
+        print("-" * 60)
+        
+        check_count = 0
+        # Poll for status every 1.5 seconds to get exactly 3 WORKING checks
+        while True:
+            status = await task.status()
+            check_count += 1
+            
+            print(f"  Check #{check_count}: {status.status.upper()}")
+            
+            if status.status in ["completed", "failed", "cancelled"]:
+                print("-" * 60)
+                print(f"✅ Final state reached after {check_count} status checks")
+                break
+                
+            await asyncio.sleep(1.5)
+        
+        # Try to get result
+        if status.status == "failed":
+            try:
+                result = await task.result()
+                print(f"\n{result}")
+            except Exception as e:
+                print(f"\n❌ Task failed as expected: {e}")
 
 
 async def main():
@@ -129,8 +184,9 @@ async def main():
     print("1. COMPLETED - Task finishes successfully")
     print("2. FAILED - Task encounters an error")
     print("3. CANCELLED - Task is cancelled by client")
-    print("4. WORKING - Task executing in background")
-    print("\nMake sure the server is running on http://127.0.0.1:8000/mcp")
+    print("4. WORKING → COMPLETED - Status transitions")
+    print("5. WORKING → FAILED - Status transitions with failure")
+    print("\nRunning in STDIO mode (subprocess)")
     print("=" * 60)
     
     await asyncio.sleep(2)
@@ -146,6 +202,9 @@ async def main():
         await asyncio.sleep(2)
         
         await demo_working()
+        await asyncio.sleep(2)
+        
+        await demo_working_with_failure()
         
         print("\n" + "=" * 60)
         print("✅ All demos completed!")
@@ -153,9 +212,6 @@ async def main():
         
     except Exception as e:
         print(f"\n❌ Error: {e}")
-        print("\nMake sure the server is running:")
-        print("  uv run src/server.py")
-
 
 if __name__ == "__main__":
     asyncio.run(main())

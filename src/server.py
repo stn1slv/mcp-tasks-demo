@@ -80,5 +80,5 @@ async def background_work(
 
 
 if __name__ == "__main__":
-    # Run the server with HTTP transport and async context for background tasks
-    mcp.run(transport="http", host="0.0.0.0", port=8000)
+    # Run the server with stdio transport (supporting background tasks)
+    mcp.run()

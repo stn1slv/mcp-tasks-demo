@@ -17,10 +17,7 @@ This project demonstrates all MCP task lifecycle states with a single background
 # Install dependencies
 uv sync
 
-# Terminal 1: Start the server
-uv run src/server.py
-
-# Terminal 2: Run client demos
+# Run client demos (server is started automatically)
 uv run src/client.py
 ```
 
@@ -31,14 +28,15 @@ uv run src/client.py
 - Parameters:
   - `duration`: How long to run (1-60 seconds)
   - `should_fail`: Whether to fail mid-execution (default: False)
-- HTTP transport on port 8000
+- STDIO transport (launched as subprocess by client)
 
 ### Client ([src/client.py](src/client.py))  
-- 4 demos showing all task states:
+- 5 demos showing all task states:
   1. **COMPLETED**: 5-second task that finishes successfully
   2. **FAILED**: 10-second task that fails at 50%
   3. **CANCELLED**: 20-second task cancelled after 5s
-  4. **WORKING**: 10-second task with status polling
+  4. **WORKING → COMPLETED**: 7-second task with 3 WORKING status checks, then COMPLETED
+  5. **WORKING → FAILED**: 7-second task with 3 WORKING status checks, then FAILED
 
 ## Requirements
 
@@ -81,18 +79,6 @@ Run all demos:
 ```bash
 uv run src/client.py
 ```
-
-### Interactive Status & Cancellation Demo
-
-See status checking and cancellation in action:
-```bash
-uv run src/interactive_demo.py
-```
-
-This demo:
-- Starts a 15-second background task
-- Checks status every 2 seconds
-- Cancels the task after 8 seconds
 
 ### Custom Tool Usage
 
@@ -152,17 +138,9 @@ mcp-tasks-demo/
 | `failed` | Task encountered error | Tool raises exception or `should_fail=True` |
 | `cancelled` | Task was cancelled | Client calls `task.cancel()` |
 
-## Known Issues
+## Note on Transport
 
-**Background Task Execution with HTTP Transport (FastMCP 2.14.2)**
-
-Currently, background tasks create task IDs successfully but do not execute on the server side when using HTTP transport. The error "Background tasks require a running FastMCP server context" appears when retrieving results.
-
-This appears to be a limitation in FastMCP 2.14.2's HTTP transport implementation. Tasks work correctly with:
-- stdio transport
-- FastMCP server embedded in same process as client
-
-**Workaround:** Use stdio transport or wait for FastMCP 3.0 which may resolve this issue.
+This demo uses **STDIO transport** (subprocess) because FastMCP 2.14.2 has a known limitation with HTTP transport where background tasks may not execute correctly on the server side ("Background tasks require a running FastMCP server context"). STDIO transport works reliably for this demonstration.
 
 ## License
 
