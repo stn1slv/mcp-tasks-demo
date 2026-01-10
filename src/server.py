@@ -21,7 +21,6 @@ from fastmcp import FastMCP
 # Create the MCP server with task support
 mcp = FastMCP("tasks-demo", tasks=True)
 
-
 @mcp.tool(task=True)
 async def background_work(
     duration: int,
@@ -82,13 +81,4 @@ async def background_work(
 
 if __name__ == "__main__":
     # Run the server with HTTP transport and async context for background tasks
-    import asyncio
-    
-    async def main():
-        await mcp.run_async(
-            transport="http",
-            host="0.0.0.0",
-            port=8000,
-        )
-    
-    asyncio.run(main())
+    mcp.run(transport="http", host="0.0.0.0", port=8000)
