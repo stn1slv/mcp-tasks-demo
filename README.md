@@ -60,22 +60,16 @@ uv sync
 
 ## Usage
 
-### Running the Server
+### Running the Demo
 
-The server uses HTTP transport on port 8000:
+You can run the full verification suite using the provided script:
 
 ```bash
-uv run src/server.py
+./run_demo.sh
 ```
 
-The server will start and listen for connections:
-```
-INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
-```
+Or run the client directly:
 
-### Running the Client
-
-Run all demos:
 ```bash
 uv run src/client.py
 ```
@@ -83,9 +77,13 @@ uv run src/client.py
 ### Custom Tool Usage
 
 ```python
+import os
 from fastmcp import Client
 
-async with Client("http://127.0.0.1:8000/mcp") as client:
+# Path to the server script
+server_path = os.path.abspath("src/server.py")
+
+async with Client(server_path) as client:
     # Start background task
     task = await client.call_tool(
         "background_work",
@@ -116,6 +114,7 @@ mcp-tasks-demo/
 ├── src/
 │   ├── server.py       # MCP server with background_work tool
 │   └── client.py       # Demo client showing all task states
+├── run_demo.sh         # Helper script to run demos
 ├── pyproject.toml      # Project configuration
 ├── mcp-config.json     # MCP server configuration
 └── README.md           # This file
