@@ -53,7 +53,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 
 2. Clone and setup:
 ```bash
-git clone <repo-url>
+git clone https://github.com/stn1slv/mcp-tasks-demo
 cd mcp-tasks-demo
 uv sync
 ```
