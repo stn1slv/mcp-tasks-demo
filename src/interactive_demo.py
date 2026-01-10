@@ -39,24 +39,24 @@ async def interactive_demo():
             elapsed = asyncio.get_event_loop().time() - start_time
             
             # Get current status
-            status = await task.get_status()
-            print(f"\n[{elapsed:.1f}s] 📊 Task state: {status.state}")
+            status = await task.status()
+            print(f"\n[{elapsed:.1f}s] 📊 Task state: {status.status}")
             
             # Cancel after 8 seconds
-            if elapsed >= 8 and status.state == "working":
+            if elapsed >= 8 and status.status == "working":
                 print(f"[{elapsed:.1f}s] 🛑 Cancelling task...")
                 await task.cancel()
                 print(f"[{elapsed:.1f}s] ✅ Cancellation requested")
                 
                 # Check status one more time
                 await asyncio.sleep(1)
-                final_status = await task.get_status()
-                print(f"[{elapsed + 1:.1f}s] 📊 Final state: {final_status.state}")
+                final_status = await task.status()
+                print(f"[{elapsed + 1:.1f}s] 📊 Final state: {final_status.status}")
                 break
             
             # Check if task finished on its own
-            if status.state in ["completed", "failed", "cancelled"]:
-                print(f"[{elapsed:.1f}s] ✅ Task finished with state: {status.state}")
+            if status.status in ["completed", "failed", "cancelled"]:
+                print(f"[{elapsed:.1f}s] ✅ Task finished with state: {status.status}")
                 break
             
             await asyncio.sleep(2)

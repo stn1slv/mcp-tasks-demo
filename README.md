@@ -86,7 +86,7 @@ uv run src/client.py
 
 See status checking and cancellation in action:
 ```bash
-uv run interactive_demo.py
+uv run src/interactive_demo.py
 ```
 
 This demo:
@@ -99,7 +99,7 @@ This demo:
 ```python
 from fastmcp import Client
 
-async with Client("http://127.0.0.1:8000") as client:
+async with Client("http://127.0.0.1:8000/mcp") as client:
     # Start background task
     task = await client.call_tool(
         "background_work",
@@ -108,17 +108,17 @@ async with Client("http://127.0.0.1:8000") as client:
     )
     
     # Check status while working
-    status = await task.get_status()
-    print(f"State: {status.state}")  # "working", "completed", "failed", or "cancelled"
+    status = await task.status()
+    print(f"State: {status.status}")  # "working", "completed", "failed", or "cancelled"
     
     # Cancel if needed
-    if status.state == "working":
+    if status.status == "working":
         await task.cancel()
     
     # Get result (waits for completion)
     try:
         result = await task.result()
-        print(result.content[0].text)
+        print(f"Result: {result}")
     except Exception as e:
         print(f"Task error: {e}")
 ```
@@ -151,6 +151,18 @@ mcp-tasks-demo/
 | `completed` | Task finished successfully | Tool returns normally |
 | `failed` | Task encountered error | Tool raises exception or `should_fail=True` |
 | `cancelled` | Task was cancelled | Client calls `task.cancel()` |
+
+## Known Issues
+
+**Background Task Execution with HTTP Transport (FastMCP 2.14.2)**
+
+Currently, background tasks create task IDs successfully but do not execute on the server side when using HTTP transport. The error "Background tasks require a running FastMCP server context" appears when retrieving results.
+
+This appears to be a limitation in FastMCP 2.14.2's HTTP transport implementation. Tasks work correctly with:
+- stdio transport
+- FastMCP server embedded in same process as client
+
+**Workaround:** Use stdio transport or wait for FastMCP 3.0 which may resolve this issue.
 
 ## License
 

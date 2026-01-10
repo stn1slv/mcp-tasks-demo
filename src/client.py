@@ -36,7 +36,7 @@ async def demo_completed():
         
         # Wait for completion
         result = await task.result()
-        print(f"\n{result.content[0].text}")
+        print(f"\n✅ {result}")
 
 
 async def demo_failed():
@@ -58,7 +58,7 @@ async def demo_failed():
         
         try:
             result = await task.result()
-            print(f"\n{result.content[0].text}")
+            print(f"\n✅ {result}")
         except Exception as e:
             print(f"\n❌ Task failed: {e}")
 
@@ -106,18 +106,18 @@ async def demo_working():
         
         # Poll for status every 2 seconds
         while True:
-            status = await task.get_status()
-            print(f"📊 Status: {status.state}")
+            status = await task.status()
+            print(f"📊 Status: {status.status}")
             
-            if status.state in ["completed", "failed", "cancelled"]:
+            if status.status in ["completed", "failed", "cancelled"]:
                 break
                 
             await asyncio.sleep(2)
         
         # Get final result
-        if status.state == "completed":
+        if status.status == "completed":
             result = await task.result()
-            print(f"\n{result.content[0].text}")
+            print(f"\n✅ {result}")
 
 
 async def main():
