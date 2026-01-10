@@ -8,7 +8,7 @@
         "run",
         "src/server.py"
       ],
-      "description": "MCP Tasks Demo Server - Demonstrates background task execution",
+      "description": "MCP Tasks Demo Server - HTTP transport on port 8000",
       "capabilities": {
         "tasks": {
           "list": {},
