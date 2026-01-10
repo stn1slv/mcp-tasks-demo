@@ -18,8 +18,13 @@ from datetime import datetime
 
 from fastmcp import FastMCP
 
+import logging
+
 # Create the MCP server with task support
 mcp = FastMCP("tasks-demo", tasks=True)
+
+# Suppress docket worker error logging to avoid tracebacks in demo output
+logging.getLogger("docket.worker").setLevel(logging.CRITICAL)
 
 @mcp.tool(task=True)
 async def background_work(
@@ -81,4 +86,4 @@ async def background_work(
 
 if __name__ == "__main__":
     # Run the server with stdio transport (supporting background tasks)
-    mcp.run()
+    mcp.run(log_level="CRITICAL")

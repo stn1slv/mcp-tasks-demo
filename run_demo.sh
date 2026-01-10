@@ -1,21 +1,10 @@
 #!/bin/bash
-# Run server and client demo
+# Run client demo (server is launched automatically via STDIO)
 
-cd /Users/Stanislav_Deviatov/src/github/mcp-tasks-demo
+cd "$(dirname "$0")"
 
-echo "Starting MCP server..."
-uv run src/server.py > /tmp/mcp-demo-server.log 2>&1 &
-SERVER_PID=$!
-
-echo "Waiting for server to start..."
-sleep 5
-
-echo "Running client demo..."
+echo "Running MCP Tasks Demo..."
+echo "--------------------------------"
 uv run src/client.py
-
-echo ""
-echo "Stopping server..."
-kill $SERVER_PID 2>/dev/null
-wait $SERVER_PID 2>/dev/null
-
+echo "--------------------------------"
 echo "Demo complete!"
