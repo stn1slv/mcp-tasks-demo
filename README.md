@@ -74,6 +74,16 @@ Or run the client directly:
 uv run src/client.py
 ```
 
+### Testing with MCP Inspector
+
+You can inspect and test the server using the official MCP Inspector (requires Node.js):
+
+```bash
+npx @modelcontextprotocol/inspector uv run src/server.py
+```
+
+This launches a web interface to interactively call tools and monitor task execution.
+
 ### Custom Tool Usage
 
 ```python
