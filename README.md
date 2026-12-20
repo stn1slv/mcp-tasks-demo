@@ -1,6 +1,6 @@
 # MCP Tasks Demo
 
-A minimal demonstration of the Model Context Protocol (MCP) Tasks feature using FastMCP 2.x.
+A minimal demonstration of the Model Context Protocol (MCP) Tasks feature using FastMCP 3.x.
 
 ## Overview
 
@@ -41,7 +41,7 @@ uv run src/client.py
 ## Requirements
 
 ### Dependencies
-- **FastMCP 2.14.0+ (pinned to <3)** - Implements MCP protocol with task support
+- **FastMCP 3.2.0+ (pinned to <4, with the `tasks` extra)** - Implements MCP protocol with task support
 - **Python 3.13+** - Required for modern async features
 
 ### Installation
