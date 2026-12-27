@@ -1,90 +1,56 @@
 # MCP Tasks Demo
 
-A minimal demonstration of the Model Context Protocol (MCP) Tasks feature using FastMCP 3.x.
+A minimal demo of the Model Context Protocol (MCP) Tasks feature with FastMCP 3.x. One background tool goes through the task states `working`, `completed`, `failed` and `cancelled`.
 
-## Overview
+## Quick start
 
-This project demonstrates all MCP task lifecycle states with a single background task tool:
+You need Python 3.13 or later and [uv](https://docs.astral.sh/uv/).
 
-- **working**: Task executing in background with progress updates
-- **completed**: Task finished successfully  
-- **failed**: Task encountered an error
-- **cancelled**: Task was cancelled by client
-
-## Quick Start
-
-```bash
-# Install dependencies
-uv sync
-
-# Run client demos (server is started automatically)
-uv run src/client.py
-```
-
-## Architecture
-
-### Server ([src/server.py](src/server.py))
-- Single tool: `background_work`
-- Parameters:
-  - `duration`: How long to run (1-60 seconds)
-  - `should_fail`: Whether to fail mid-execution (default: False)
-- STDIO transport (launched as subprocess by client)
-
-### Client ([src/client.py](src/client.py))  
-- 5 demos showing all task states:
-  1. **COMPLETED**: 5-second task that finishes successfully
-  2. **FAILED**: 10-second task that fails at 50%
-  3. **CANCELLED**: 20-second task cancelled after 5s
-  4. **WORKING → COMPLETED**: 7-second task with 3 WORKING status checks, then COMPLETED
-  5. **WORKING → FAILED**: 7-second task with 3 WORKING status checks, then FAILED
-
-## Requirements
-
-### Dependencies
-- **FastMCP 3.2.0+ (pinned to <4, with the `tasks` extra)** - Implements MCP protocol with task support
-- **Python 3.13+** - Required for modern async features
-
-### Installation
-
-1. Install `uv` (fast Python package manager):
-```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh
-```
-
-2. Clone and setup:
 ```bash
 git clone https://github.com/stn1slv/mcp-tasks-demo
 cd mcp-tasks-demo
 uv sync
-```
-
-## Usage
-
-### Running the Demo
-
-You can run the full verification suite using the provided script:
-
-```bash
-./run_demo.sh
-```
-
-Or run the client directly:
-
-```bash
 uv run src/client.py
 ```
 
-### Testing with MCP Inspector
+The client starts the server itself and runs all the demos. `./run_demo.sh` does the same.
 
-You can inspect and test the server using the official MCP Inspector (requires Node.js):
+## How it works
 
-```bash
-npx @modelcontextprotocol/inspector uv run src/server.py
-```
+1. The client calls the tool with `task=True`.
+2. The server starts a background task and returns the task ID immediately.
+3. The client polls for the status or waits for the result.
+4. The task completes, fails, or is cancelled.
 
-This launches a web interface to interactively call tools and monitor task execution.
+| State | When it occurs |
+|-------|----------------|
+| `working` | The tool is running |
+| `completed` | The tool returned normally |
+| `failed` | The tool raised an exception, for example because of `should_fail=True` |
+| `cancelled` | The client called `task.cancel()` |
 
-### Custom Tool Usage
+### Server ([src/server.py](src/server.py))
+
+The server has one tool, `background_work`:
+
+| Parameter | Description |
+|-----------|-------------|
+| `duration` | How long to run, from 1 to 60 seconds |
+| `should_fail` | Fail halfway through (default: `False`) |
+
+It uses the STDIO transport, so the client starts it as a subprocess.
+
+### Client ([src/client.py](src/client.py))
+
+The client runs five demos:
+
+1. **Completed:** a 5-second task that finishes successfully.
+2. **Failed:** a 10-second task that fails halfway through.
+3. **Cancelled:** a 20-second task that the client cancels after 5 seconds.
+4. **Working, then completed:** a 7-second task with status checks until it completes.
+5. **Working, then failed:** a 7-second task with status checks until it fails.
+
+## Use the tool from your own client
 
 ```python
 import os
@@ -117,40 +83,14 @@ async with Client(server_path) as client:
         print(f"Task error: {e}")
 ```
 
-## Project Structure
+## Test with MCP Inspector
 
+MCP Inspector is a web interface for calling tools. It requires Node.js:
+
+```bash
+npx @modelcontextprotocol/inspector uv run src/server.py
 ```
-mcp-tasks-demo/
-├── src/
-│   ├── server.py       # MCP server with background_work tool
-│   └── client.py       # Demo client showing all task states
-├── run_demo.sh         # Helper script to run demos
-├── pyproject.toml      # Project configuration
-├── mcp-config.json     # MCP server configuration
-└── README.md           # This file
-```
-
-## How It Works
-
-1. **Client** requests tool execution with `task=True`
-2. **Server** starts background task and returns task ID immediately
-3. **Client** polls for status or waits for result
-4. **Server** executes work asynchronously with progress reporting
-5. **Task** completes, fails, or gets cancelled based on parameters
-
-## Task States
-
-| State | Description | Triggered By |
-|-------|-------------|--------------|
-| `working` | Task is executing | Tool is running |
-| `completed` | Task finished successfully | Tool returns normally |
-| `failed` | Task encountered error | Tool raises exception or `should_fail=True` |
-| `cancelled` | Task was cancelled | Client calls `task.cancel()` |
-
-## Note on Transport
-
-This demo uses **STDIO transport** (subprocess) because FastMCP 2.14.2 has a known limitation with HTTP transport where background tasks may not execute correctly on the server side ("Background tasks require a running FastMCP server context"). STDIO transport works reliably for this demonstration.
 
 ## License
 
-MIT License - See LICENSE file for details.
+MIT License. See [LICENSE](LICENSE).
